@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciador de Obras - Trilhos e Capas</title>
+    <link rel="stylesheet" href="style.css">
+
+    <link rel="icon" type="image/png" href="trelissa.svg">
+    <link rel="apple-touch-icon" href="trelissa.svg">
+    
+    <style>
+        /* Regra para a impressão nativa/PDF funcionar perfeitamente */
+        @media print {
+            body { background: #fff; padding: 0; }
+            h1, .card:not(.relatorio-card), .form-card, #tabela-comodos, button, select, label {
+                display: none !important;
+            }
+            .container { max-width: 100%; margin: 0; padding: 0; }
+            .relatorio-card { box-shadow: none !important; border: none !important; display: block !important; }
+            .total-box { border: 1px solid #000 !important; background: #fff !important; color: #000 !important; }
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>Gerenciador de Materiais por Obra</h1>
+        
+        <div class="card">
+            <h2>1. Identificação da Obra</h2>
+            <div class="form-row">
+                <div class="input-field" style="flex: 2;">
+                    <label>Nome do Projeto / Casa:</label>
+                    <!--<input type="text" id="nome-casa" placeholder="Ex: Casa do João, Obra X..." value="Minha Obra">-->
+                    <input type="text" id="nome-casa" placeholder="Nome da obra">
+                </div>
+                <div class="input-field" style="flex: 1;">
+                    <label>Casas Salvas:</label>
+                    <select id="historico-casas" onchange="carregarCasaSalva()">
+                        <option value="">-- Selecione para abrir --</option>
+                    </select>
+                </div>
+
+                <div class="grade-botoes">
+                    <button onclick="salvarCasaAtual()" class="btn-save">Salvar esta Casa</button>
+                    <button onclick="limparTudo()" class="btn-clean">Nova Casa (Limpar)</button>
+                    <button onclick="excluirCasaSelecionada()" class="btn-danger-soft">Apagar Casa</button>
+                    <button onclick="limparTodoHistorico()" class="btn-danger-dark">Limpar Histórico</button>
+                </div>
+
+
+            </div>    
+        </div>
+
+        <div class="card form-card">
+            <h2>2. Adicionar Cômodo</h2>
+            <div class="form-row">
+                <div class="input-field">
+                    <label>Nome do Cômodo:</label>
+                    <input type="text" id="nome-comodo" placeholder="Ex: Sala, Quarto 1...">
+                </div>
+                
+                <div class="input-field">
+                    <label>Largura do Cômodo (cm):</label>
+                    <input type="number" id="larg-comodo" placeholder="Ex: 370">
+                </div>
+
+                <div class="input-field">
+                    <label>Comprimento do Cômodo (cm):</label>
+                    <input type="number" id="comp-comodo" placeholder="Ex: 600">
+                </div>
+            </div>
+            <button onclick="adicionarComodo()" class="btn-add">Adicionar Cômodo à Lista</button>
+        </div>
+
+        <div class="card">
+            <h2>3. Cômodos Adicionados</h2>
+            <table id="tabela-comodos">
+                <thead>
+                    <tr>
+                        <th>Cômodo</th>
+                        <th>Largura (cm)</th>
+                        <th>Comprimento (cm)</th>
+                        <th>Ação</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    </tbody>
+            </table>
+            <button onclick="gerarRelatorio()" class="btn-calc" style="margin-top: 15px;">Gerar Relatório Final</button>
+        </div>
+
+        <div id="secao-relatorio" style="display: none;">
+            <div class="card relatorio-card" id="conteudo-pdf">
+                <h2 id="titulo-relatorio">Relatório de Materiais</h2>
+                
+                <h3>Resumo por Cômodo</h3>
+                <div id="detalhes-comodos"></div>
+
+                <hr>
+
+                <div class="total-box">
+                    <h3>Resumo Consolidado da Casa</h3>
+                    <h4>Total de Trilhos Necessários:</h4>
+                    <ul id="lista-trilhos-totais"></ul>
+                    
+                    <h4>Total de Capas Necessárias:</h4>
+                    <p><strong id="total-geral-capas" style="font-size: 24px; color: #27ae60;">0</strong> unidades</p>
+                </div>
+            </div>
+            
+            <button onclick="exportarPDF()" class="btn-pdf" style="margin-bottom: 30px;">Baixar Relatório em PDF</button>
+        </div>
+
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
