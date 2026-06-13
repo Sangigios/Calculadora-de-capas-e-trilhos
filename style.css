@@ -227,3 +227,11 @@ select {
 .btn-danger-dark:hover { 
     background-color: #d35400; 
 }
+
+/* Destaca a linha de fechamento total da tabela */
+.linha-total-tabela td {
+    background-color: #f8f9fa !important;
+    border-top: 2px solid #bdc3c7 !important;
+    border-bottom: 2px solid #bdc3c7 !important;
+    font-weight: bold;
+}

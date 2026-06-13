@@ -34,7 +34,7 @@ function removerComodo(index) {
     atualizarTabela();
 }
 
-function atualizarTabela() {
+/*function atualizarTabela() {
     const tbody = document.querySelector('#tabela-comodos tbody');
     tbody.innerHTML = '';
 
@@ -48,9 +48,52 @@ function atualizarTabela() {
         `;
         tbody.appendChild(tr);
     });
+}*/
+
+    function atualizarTabela() {
+    const tbody = document.querySelector('#tabela-comodos tbody');
+        const tfoot = document.querySelector('#tabela-comodos tfoot');
+        
+        // Limpa a tabela e o rodapé antes de reconstruir
+        tbody.innerHTML = '';
+        tfoot.innerHTML = '';
+
+        let m2TotalCasa = 0; // Variável para acumular o total da casa
+
+        listaComodos.forEach((comodo, index) => {
+        // Como o app está trabalhando em metros, a multiplicação é direta
+        const m2Comodo = comodo.largura * comodo.comprimento;
+        
+        // Soma ao total acumulado da casa
+        m2TotalCasa += m2Comodo;
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td>${comodo.nome}</td>
+            <td>${comodo.largura.toFixed(2)} m</td>
+            <td>${comodo.comprimento.toFixed(2)} m</td>
+            <td><strong>${m2Comodo.toFixed(2)} m²</strong></td>
+            <td><button onclick="removerComodo(${index})" class="btn-delete" style="padding: 4px 8px;">Remover</button></td>
+        `;
+        tbody.appendChild(tr);
+    });
+
+    // Se houver cômodos na lista, adiciona a linha de total no rodapé
+    if (listaComodos.length > 0) {
+        const trTotal = document.createElement('tr');
+        trTotal.className = "linha-total-tabela";
+        trTotal.innerHTML = `
+            <td><strong>TOTAL DA CASA</strong></td>
+            <td>-</td>
+            <td>-</td>
+            <td><strong style="color: #27ae60; font-size: 16px;">${m2TotalCasa.toFixed(2)} m²</strong></td>
+            <td>-</td>
+        `;
+        tfoot.appendChild(trTotal);
+    }
 }
 
-function gerarRelatorio() {
+/*function gerarRelatorio() {
     if (listaComodos.length === 0) {
         alert("Adicione pelo menos um cômodo para gerar o relatório.");
         return;
@@ -108,7 +151,102 @@ listaComodos.forEach(comodo => {
     const secaoRelatorio = document.getElementById('secao-relatorio');
     secaoRelatorio.style.display = 'block';
     secaoRelatorio.scrollIntoView({ behavior: 'smooth' });
+}*/
+/////
+
+    function gerarRelatorio() {
+    if (listaComodos.length === 0) {
+        alert("Adicione pelo menos um cômodo para gerar o relatório.");
+        return;
+    }
+
+    const nomeCasa = document.getElementById('nome-casa').value || "Obra Sem Nome";
+    document.getElementById('titulo-relatorio').innerText = `Relatório de Materiais: ${nomeCasa}`;
+
+    const containerDetalhes = document.getElementById('detalhes-comodos');
+    containerDetalhes.innerHTML = '';
+
+    let totalCapasCasa = 0;
+    let m2TotalCasa = 0; 
+    let agrupamentoTrilhos = {}; 
+
+    listaComodos.forEach(comodo => {
+        // --- MATEMÁTICA ---
+        //const tamTrilhoMetros = comodo.largura.toFixed(2);
+        const tamTrilhoMetros = (comodo.largura) + 0.15; 
+        const qtdTrilhos = Math.round(comodo.comprimento / 0.43); 
+        
+        const capasPorTrilho = comodo.largura / 0.19; 
+        const totalCapasComodo = Math.round(capasPorTrilho * qtdTrilhos);
+        
+        const m2Comodo = comodo.largura * comodo.comprimento; 
+
+        // Acumuladores gerais
+        totalCapasCasa += totalCapasComodo;
+        m2TotalCasa += m2Comodo;
+
+        if (qtdTrilhos > 0) {
+            if (agrupamentoTrilhos[tamTrilhoMetros]) {
+                agrupamentoTrilhos[tamTrilhoMetros] += qtdTrilhos;
+            } else {
+                agrupamentoTrilhos[tamTrilhoMetros] = qtdTrilhos;
+            }
+        }
+
+        // Visual do cômodo
+        const divComodo = document.createElement('div');
+        divComodo.className = 'comodo-resultado';
+        divComodo.innerHTML = `
+            <h4>${comodo.nome} <span style="font-size: 13px; color: #7f8c8d; font-weight: normal;">(${comodo.largura.toFixed(2)}m x ${comodo.comprimento.toFixed(2)}m = ${m2Comodo.toFixed(2)}m²)</span></h4>
+            <p>• Trilhos necessários: <strong>${qtdTrilhos} unidades</strong> com <strong>${tamTrilhoMetros} mts</strong> (largura do vão + 15cm)</p>
+            <p>• Capas necessárias neste cômodo: <strong>${totalCapasComodo} unidades</strong></p>
+        `;
+        containerDetalhes.appendChild(divComodo);
+    });
+
+    // --- RENDERIZAR TOTAIS CONSOLIDADOS DA CASA ---
+    const listaTrilhosUI = document.getElementById('lista-trilhos-totais');
+    listaTrilhosUI.innerHTML = '';
+
+    for (const [tamanho, quantidade] of Object.entries(agrupamentoTrilhos)) {
+        const li = document.createElement('li');
+        li.innerHTML = `Trilho de <strong>${tamanho} mts</strong>: <strong>${quantidade} peças</strong>`;
+        listaTrilhosUI.appendChild(li);
+    }
+
+    // --- AJUSTE SOLICITADO: REORGANIZAÇÃO DO BLOCO TOTAL ---
+    const totalBox = document.querySelector('.total-box');
+    
+    // Limpa a estrutura antiga do bloco para reconstruir na ordem correta
+    totalBox.innerHTML = `
+        <h3>Resumo Consolidado da Casa</h3>
+        <p id="pdf-total-m2" style="margin-bottom: 15px; font-size: 16px;">
+            Área Total de Construção: <strong style="color: #2980b9;">${m2TotalCasa.toFixed(2)} m²</strong>
+        </p>
+        <h4>Trilhos Necessários:</h4>
+        <ul id="lista-trilhos-totais"></ul>
+        <h4>Total Geral de Capas:</h4>
+        <p><strong id="total-geral-capas" style="font-size: 24px; color: #27ae60;">0</strong> unidades</p>
+    `;
+
+    // Como limpamos a estrutura acima, precisamos reinserir os itens da lista de trilhos nela
+    const novaListaTrilhosUI = document.getElementById('lista-trilhos-totais');
+    for (const [tamanho, quantidade] of Object.entries(agrupamentoTrilhos)) {
+        const li = document.createElement('li');
+        li.innerHTML = `Trilho de <strong>${tamanho} mts</strong>: <strong>${quantidade} peças</strong>`;
+        novaListaTrilhosUI.appendChild(li);
+    }
+
+    // Atualiza o número final de capas
+    document.getElementById('total-geral-capas').innerText = totalCapasCasa;
+
+    // Mostra a seção
+    const secaoRelatorio = document.getElementById('secao-relatorio');
+    secaoRelatorio.style.display = 'block';
+    secaoRelatorio.scrollIntoView({ behavior: 'smooth' });
 }
+
+////
 
 // --- ADIÇÃO: SALVAR NO BANCO LOCAL (LOCALSTORAGE) ---
 function salvarCasaAtual() {
