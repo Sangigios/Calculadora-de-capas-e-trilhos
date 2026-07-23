@@ -110,7 +110,7 @@ function gerarRelatorio() {
 
     listaComodos.forEach(comodo => {
         // 1. TAMANHO DO TRILHO: Força exatamente 2 casas decimais para evitar 3.1999999999999997
-        const tamTrilhoMetros = Number((comodo.largura + 0.15).toFixed(2)); 
+        const tamTrilhoMetros = Number((comodo.largura + 0.20).toFixed(2)); 
         
         // 2. TRILHOS: Math.ceil garante arredondamento para cima
         const qtdTrilhos = Math.ceil(comodo.comprimento / 0.43); 
