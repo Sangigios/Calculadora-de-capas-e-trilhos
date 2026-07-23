@@ -92,69 +92,7 @@ function removerComodo(index) {
         tfoot.appendChild(trTotal);
     }
 }
-
-/*function gerarRelatorio() {
-    if (listaComodos.length === 0) {
-        alert("Adicione pelo menos um cômodo para gerar o relatório.");
-        return;
-    }
-
-    const nomeCasa = document.getElementById('nome-casa').value || "Obra Sem Nome";
-    document.getElementById('titulo-relatorio').innerText = `Relatório de Materiais: ${nomeCasa}`;
-
-    const containerDetalhes = document.getElementById('detalhes-comodos');
-    containerDetalhes.innerHTML = '';
-
-    let totalCapasCasa = 0;
-    let agrupamentoTrilhos = {}; 
-
-listaComodos.forEach(comodo => {
-    const tamTrilhoCentimetros = (comodo.largura) + 0.15; 
-    const tamTrilhoMetros = (tamTrilhoCentimetros / 1).toFixed(2); 
-
-    const qtdTrilhos = Math.round(comodo.comprimento / 0.43);
-    
-    const capasPorTrilho = ((tamTrilhoCentimetros)-0.15) / 0.19;
-    const totalCapasComodo = Math.round(capasPorTrilho * qtdTrilhos);
-
-    totalCapasCasa += totalCapasComodo;
-
-    if (qtdTrilhos > 0) {
-        if (agrupamentoTrilhos[tamTrilhoMetros]) {
-            agrupamentoTrilhos[tamTrilhoMetros] += qtdTrilhos;
-        } else {
-            agrupamentoTrilhos[tamTrilhoMetros] = qtdTrilhos;
-        }
-    }
-
-    const divComodo = document.createElement('div');
-    divComodo.className = 'comodo-resultado';
-    divComodo.innerHTML = `
-        <h4>${comodo.nome}</h4>
-        <p>• Trilhos necessários neste cômodo: <strong>${qtdTrilhos} unidades</strong> com <strong>${tamTrilhoMetros} mts</p>
-        <p>• Capas necessárias neste cômodo: <strong>${totalCapasComodo} unidades</strong></p>
-    `;
-    containerDetalhes.appendChild(divComodo);
-});
-
-    const listaTrilhosUI = document.getElementById('lista-trilhos-totais');
-    listaTrilhosUI.innerHTML = '';
-
-    for (const [tamanho, MathQuantidade] of Object.entries(agrupamentoTrilhos)) {
-        const li = document.createElement('li');
-        li.innerHTML = `Trilho de <strong>${tamanho} mts</strong>: <strong>${MathQuantidade} peças</strong>`;
-        listaTrilhosUI.appendChild(li);
-    }
-
-    document.getElementById('total-geral-capas').innerText = totalCapasCasa;
-
-    const secaoRelatorio = document.getElementById('secao-relatorio');
-    secaoRelatorio.style.display = 'block';
-    secaoRelatorio.scrollIntoView({ behavior: 'smooth' });
-}*/
-/////
-
-    function gerarRelatorio() {
+function gerarRelatorio() {
     if (listaComodos.length === 0) {
         alert("Adicione pelo menos um cômodo para gerar o relatório.");
         return;
@@ -171,13 +109,15 @@ listaComodos.forEach(comodo => {
     let agrupamentoTrilhos = {}; 
 
     listaComodos.forEach(comodo => {
-        // --- MATEMÁTICA ---
-        //const tamTrilhoMetros = comodo.largura.toFixed(2);
-        const tamTrilhoMetros = (comodo.largura) + 0.15; 
-        const qtdTrilhos = Math.round(comodo.comprimento / 0.43); 
+        // 1. TAMANHO DO TRILHO: Força exatamente 2 casas decimais para evitar 3.1999999999999997
+        const tamTrilhoMetros = Number((comodo.largura + 0.15).toFixed(2)); 
         
+        // 2. TRILHOS: Math.ceil garante arredondamento para cima
+        const qtdTrilhos = Math.ceil(comodo.comprimento / 0.43); 
+        
+        // 3. CAPAS: Arredonda para cima as capas por trilho e o total
         const capasPorTrilho = comodo.largura / 0.19; 
-        const totalCapasComodo = Math.round(capasPorTrilho * qtdTrilhos);
+        const totalCapasComodo = Math.ceil(capasPorTrilho * qtdTrilhos);
         
         const m2Comodo = comodo.largura * comodo.comprimento; 
 
@@ -185,11 +125,14 @@ listaComodos.forEach(comodo => {
         totalCapasCasa += totalCapasComodo;
         m2TotalCasa += m2Comodo;
 
+        // Chave texto formatada para o agrupamento não criar chaves duplicadas por dízima
+        const chaveTamanho = tamTrilhoMetros.toFixed(2);
+
         if (qtdTrilhos > 0) {
-            if (agrupamentoTrilhos[tamTrilhoMetros]) {
-                agrupamentoTrilhos[tamTrilhoMetros] += qtdTrilhos;
+            if (agrupamentoTrilhos[chaveTamanho]) {
+                agrupamentoTrilhos[chaveTamanho] += qtdTrilhos;
             } else {
-                agrupamentoTrilhos[tamTrilhoMetros] = qtdTrilhos;
+                agrupamentoTrilhos[chaveTamanho] = qtdTrilhos;
             }
         }
 
@@ -198,26 +141,15 @@ listaComodos.forEach(comodo => {
         divComodo.className = 'comodo-resultado';
         divComodo.innerHTML = `
             <h4>${comodo.nome} <span style="font-size: 13px; color: #7f8c8d; font-weight: normal;">(${comodo.largura.toFixed(2)}m x ${comodo.comprimento.toFixed(2)}m = ${m2Comodo.toFixed(2)}m²)</span></h4>
-            <p>• Trilhos necessários: <strong>${qtdTrilhos} unidades</strong> com <strong>${tamTrilhoMetros} mts</strong> (largura do vão + 15cm)</p>
+            <p>• Trilhos necessários: <strong>${qtdTrilhos} unidades</strong> com <strong>${chaveTamanho} mts</strong> (largura do vão + 15cm)</p>
             <p>• Capas necessárias neste cômodo: <strong>${totalCapasComodo} unidades</strong></p>
         `;
         containerDetalhes.appendChild(divComodo);
     });
 
     // --- RENDERIZAR TOTAIS CONSOLIDADOS DA CASA ---
-    const listaTrilhosUI = document.getElementById('lista-trilhos-totais');
-    listaTrilhosUI.innerHTML = '';
-
-    for (const [tamanho, quantidade] of Object.entries(agrupamentoTrilhos)) {
-        const li = document.createElement('li');
-        li.innerHTML = `Trilho de <strong>${tamanho} mts</strong>: <strong>${quantidade} peças</strong>`;
-        listaTrilhosUI.appendChild(li);
-    }
-
-    // --- AJUSTE SOLICITADO: REORGANIZAÇÃO DO BLOCO TOTAL ---
     const totalBox = document.querySelector('.total-box');
     
-    // Limpa a estrutura antiga do bloco para reconstruir na ordem correta
     totalBox.innerHTML = `
         <h3>Resumo Consolidado da Casa</h3>
         <p id="pdf-total-m2" style="margin-bottom: 15px; font-size: 16px;">
@@ -229,7 +161,6 @@ listaComodos.forEach(comodo => {
         <p><strong id="total-geral-capas" style="font-size: 24px; color: #27ae60;">0</strong> unidades</p>
     `;
 
-    // Como limpamos a estrutura acima, precisamos reinserir os itens da lista de trilhos nela
     const novaListaTrilhosUI = document.getElementById('lista-trilhos-totais');
     for (const [tamanho, quantidade] of Object.entries(agrupamentoTrilhos)) {
         const li = document.createElement('li');
@@ -245,8 +176,6 @@ listaComodos.forEach(comodo => {
     secaoRelatorio.style.display = 'block';
     secaoRelatorio.scrollIntoView({ behavior: 'smooth' });
 }
-
-////
 
 // --- ADIÇÃO: SALVAR NO BANCO LOCAL (LOCALSTORAGE) ---
 function salvarCasaAtual() {
